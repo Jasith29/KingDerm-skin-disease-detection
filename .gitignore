@@ -1,0 +1,38 @@
+# ── Secrets — NEVER commit these ──
+.env
+
+# ── Python ──
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ── Large model file(s) — exceeds GitHub's 100MB limit ──
+backend/best_model.pth
+*.pth              # catches any future retrained checkpoints too
+
+# ── IDE / editor folders ──
+.vscode/
+.idea/
+
+# ── Python caches/tooling ──
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# ── Logs ──
+*.log
+
+# ── OS junk ──
+.DS_Store
+Thumbs.db
+.env
+.venv/
+.venv-1/
+venv/
+kingderm.db
+__pycache__/
+
+*.pth
+
+/best_model.pth

@@ -1,0 +1,15 @@
+# ── New dependencies for DB + Auth (Phase 2 onward) ──
+# Add these to your existing requirements.txt — do not remove anything
+# already there (torch, fastapi, pytorch-grad-cam, etc. stay as-is).
+ 
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+pydantic-settings>=2.0
+email-validator>=2.0
+ 
+# ── Used starting Phase 5 (auth) — installing now so one pip install covers everything ──
+passlib>=1.7
+bcrypt==4.0.1
+python-jose[cryptography]>=3.3
+ 

@@ -1,0 +1,29 @@
+# ── Web framework ──
+fastapi
+uvicorn[standard]
+python-multipart      # required for handling file uploads (UploadFile) in /predict
+
+# ── ML / image processing ──
+torch
+torchvision
+timm                  # required by model.py for the EfficientNet-B4 backbone
+pillow
+numpy
+matplotlib
+grad-cam              # this is the pytorch_grad_cam package
+
+# ── Database ──
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+pydantic-settings>=2.0
+email-validator>=2.0
+
+# ── Auth ──
+passlib>=1.7
+bcrypt==4.0.1         # pinned — newer versions break passlib's bcrypt handler
+python-jose[cryptography]>=3.3
+
+# ── PDF report + LLM narrative ──
+reportlab>=4.0
+huggingface_hub>=0.26

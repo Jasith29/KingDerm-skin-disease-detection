@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KingDerm — Skin Disease Detection</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #1a1410;
+    --surface: rgba(42, 35, 28, 0.55);
+    --card: rgba(58, 48, 38, 0.4);
+    --border: rgba(180, 155, 120, 0.2);
+    --accent: #d4a574;
+    --accent2: #e8c9a0;
+    --accent-glow: rgba(212, 165, 116, 0.25);
+    --warn: #e88c6a;
+    --text: #f2ebe3;
+    --muted: #a89880;
+    --glass-bg: rgba(50, 40, 30, 0.35);
+    --glass-border: rgba(200, 170, 130, 0.15);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 90% 70% at 10% -10%, rgba(212, 165, 116, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 60% at 90% 100%, rgba(232, 201, 160, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(180, 140, 100, 0.04) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.5; pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 900px; margin: 0 auto; padding: 0 24px;
+  }
+
+  /* HEADER */
+  header {
+    padding: 32px 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 16px rgba(212, 165, 116, 0.3);
+  }
+
+  .logo-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo-name span { color: var(--accent); }
+
+  .badge {
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 5px 12px; border-radius: 20px;
+  }
+
+  /* BOTTOM NAV — Glassmorphic */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(30, 24, 18, 0.7);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    border-top: 1px solid var(--glass-border);
+    display: flex; justify-content: space-around;
+    padding: 10px 0 18px;
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.3);
+  }
+
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; padding: 6px 22px; border-radius: 12px;
+    transition: all 0.25s; color: var(--muted);
+    font-size: 11px; font-weight: 500; letter-spacing: 0.3px;
+    border: none; background: none;
+  }
+
+  .nav-icon { font-size: 20px; transition: transform 0.25s; }
+  .nav-item.active { color: var(--accent); }
+  .nav-item.active .nav-icon { transform: translateY(-2px); }
+  .nav-item:hover { color: var(--accent2); }
+
+  /* PAGES */
+  .page { display: none; padding-bottom: 100px; }
+  .page.active { display: block; animation: fadeUp 0.4s forwards; }
+
+  /* HOME */
+  .hero { padding: 48px 0 36px; text-align: center; }
+
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 500;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 18px; opacity: 0; animation: fadeUp 0.6s 0.1s forwards;
+    background: rgba(212, 165, 116, 0.08);
+    padding: 6px 16px; border-radius: 20px;
+    border: 1px solid rgba(212, 165, 116, 0.15);
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 6vw, 58px);
+    font-weight: 700; line-height: 1.1; letter-spacing: -1.5px;
+    margin-bottom: 16px; opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--accent); }
+
+  .hero p {
+    font-size: 15px; color: var(--muted); max-width: 460px;
+    margin: 0 auto 32px; line-height: 1.7; font-weight: 300;
+    opacity: 0; animation: fadeUp 0.6s 0.3s forwards;
+  }
+
+  /* UPLOAD ZONE — Glassmorphic */
+  .upload-zone {
+    border: 1.5px dashed rgba(212, 165, 116, 0.25);
+    border-radius: 24px;
+    padding: 52px 40px; text-align: center; cursor: pointer;
+    transition: all 0.35s;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(1.3);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    box-shadow: var(--glass-shadow);
+    position: relative; overflow: hidden;
+    opacity: 0; animation: fadeUp 0.6s 0.4s forwards;
+  }
+
+  .upload-zone::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(212, 165, 116, 0.06) 0%, transparent 70%);
+    opacity: 0; transition: opacity 0.35s;
+  }
+
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(55, 44, 33, 0.5);
+    box-shadow: 0 8px 40px rgba(212, 165, 116, 0.12);
+  }
+  .upload-zone:hover::before, .upload-zone.drag-over::before { opacity: 1; }
+
+  .upload-icon {
+    width: 68px; height: 68px; margin: 0 auto 20px;
+    background: linear-gradient(135deg, rgba(212, 165, 116, 0.2), rgba(232, 201, 160, 0.1));
+    border: 1px solid rgba(212, 165, 116, 0.15);
+    border-radius: 18px; display: flex; align-items: center;
+    justify-content: center; font-size: 28px; transition: transform 0.3s;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .upload-zone:hover .upload-icon { transform: translateY(-4px); }
+  .upload-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .upload-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+
+  .upload-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #c49060);
+    color: #1a1410; font-family: var(--font-body);
+    font-size: 13px; font-weight: 500;
+    padding: 11px 26px; border-radius: 30px;
+    border: none; cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 4px 16px rgba(212, 165, 116, 0.25);
+  }
+
+  .upload-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(212, 165, 116, 0.4); }
+  .upload-formats { margin-top: 14px; font-size: 11px; color: var(--muted); letter-spacing: 0.5px; }
+  #fileInput { display: none; }
+
+  .preview-section {
+    display: none; margin-top: 28px; gap: 22px;
+    grid-template-columns: 1fr 1fr; animation: fadeUp 0.5s forwards;
+  }
+
+  .preview-section.show { display: grid; }
+
+  /* PREVIEW CARD — Glassmorphic */
+  .preview-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px; overflow: hidden;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .preview-card img { width: 100%; height: 240px; object-fit: cover; display: block; }
+
+  .preview-info { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+
+  .preview-filename { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+
+  .remove-btn {
+    background: rgba(232, 140, 106, 0.08); border: 1px solid rgba(232, 140, 106, 0.2);
+    color: var(--muted); font-size: 12px; padding: 4px 10px;
+    border-radius: 8px; cursor: pointer; transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+
+  .remove-btn:hover { border-color: var(--warn); color: var(--warn); background: rgba(232, 140, 106, 0.12); }
+
+  /* RESULT CARD — Glassmorphic */
+  .result-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .result-label { font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .result-disease { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 6px; min-height: 32px; }
+  .result-confidence-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+  .confidence-bar-wrap { background: rgba(26, 20, 16, 0.5); border-radius: 6px; height: 8px; overflow: hidden; margin-bottom: 18px; }
+
+  .confidence-bar {
+    height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%; transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .result-meta { display: flex; flex-direction: column; gap: 8px; }
+
+  .meta-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; padding: 9px 13px;
+    background: rgba(26, 20, 16, 0.4);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 10px;
+    border: 1px solid rgba(180, 155, 120, 0.08);
+  }
+
+  .meta-key { color: var(--muted); }
+  .meta-val { color: var(--text); font-weight: 500; }
+
+  .analyze-wrap { margin-top: 26px; text-align: center; display: none; }
+  .analyze-wrap.show { display: block; }
+
+  .analyze-btn {
+    background: linear-gradient(135deg, var(--accent), #c49060);
+    color: #1a1410; font-family: var(--font-body);
+    font-size: 15px; font-weight: 500;
+    padding: 14px 48px; border-radius: 40px;
+    border: none; cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 6px 24px rgba(212, 165, 116, 0.3);
+  }
+
+  .analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(212, 165, 116, 0.4); }
+  .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(26,20,16,0.3); border-top-color: #1a1410;
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+
+  /* STAT CARDS — Glassmorphic */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 14px; margin-top: 28px;
+    opacity: 0; animation: fadeUp 0.6s 0.5s forwards;
+  }
+
+  .stat-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 20px; text-align: center;
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .stat-num { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: -1px; }
+  .stat-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .disclaimer {
+    margin-top: 28px; padding: 16px 20px;
+    background: rgba(232,140,106,0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(232,140,106,0.18);
+    border-radius: 14px; display: flex; gap: 12px; align-items: flex-start;
+    opacity: 0; animation: fadeUp 0.6s 0.6s forwards;
+  }
+
+  .disclaimer-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+  .disclaimer p { font-size: 13px; color: #c49070; line-height: 1.6; font-weight: 300; }
+
+  /* HISTORY */
+  .page-title { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -1px; margin: 32px 0 4px; }
+  .page-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+
+  .filter-btn {
+    padding: 7px 18px; border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--muted); font-family: var(--font-body);
+    font-size: 12px; cursor: pointer; transition: all 0.25s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(212, 165, 116, 0.1);
+    box-shadow: 0 2px 12px rgba(212, 165, 116, 0.1);
+  }
+
+  .history-list { display: flex; flex-direction: column; gap: 12px; }
+
+  /* HISTORY ITEM — Glassmorphic */
+  .history-item {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px; display: flex; align-items: stretch;
+    overflow: hidden; transition: all 0.25s;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .history-item:hover {
+    border-color: rgba(212, 165, 116, 0.35);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 36px rgba(0,0,0,0.3);
+  }
+
+  .history-thumb {
+    width: 88px; flex-shrink: 0;
+    background: rgba(26, 20, 16, 0.4);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; color: var(--muted);
+  }
+
+  .history-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  .history-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .history-disease { font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+  .history-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  .history-badge { padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-high { background: rgba(232,140,106,0.15); color: var(--warn); }
+  .badge-med  { background: rgba(255,210,100,0.12); color: #f0c060; }
+  .badge-low  { background: rgba(212,165,116,0.12); color: var(--accent); }
+
+  .history-conf {
+    padding: 14px 16px;
+    display: flex; flex-direction: column;
+    align-items: flex-end; justify-content: center; gap: 4px;
+  }
+
+  .history-conf-val { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--accent); }
+  .history-conf-label { font-size: 11px; color: var(--muted); }
+
+  .history-delete {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 15px; padding: 3px 6px;
+    border-radius: 6px; transition: color 0.2s; margin-top: 4px;
+  }
+
+  .history-delete:hover { color: var(--warn); }
+
+  .empty-state { text-align: center; padding: 56px 20px; color: var(--muted); }
+  .empty-state .empty-icon { font-size: 46px; margin-bottom: 14px; opacity: 0.4; }
+  .empty-state p { font-size: 15px; line-height: 1.7; }
+
+  /* PROFILE */
+  .profile-header { display: flex; align-items: center; gap: 20px; padding: 32px 0 24px; }
+
+  .avatar {
+    width: 78px; height: 78px;
+    background: linear-gradient(135deg, var(--accent), #c49060);
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 32px;
+    cursor: pointer; transition: transform 0.2s;
+    position: relative; overflow: hidden; flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(212, 165, 116, 0.3);
+  }
+
+  .avatar:hover { transform: scale(1.05); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; position: absolute; inset: 0; }
+
+  .profile-info h2 { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .profile-info p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .edit-profile-btn {
+    margin-left: auto; background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border); color: var(--text);
+    font-family: var(--font-body); font-size: 12px; font-weight: 500;
+    padding: 8px 14px; border-radius: 20px; cursor: pointer; transition: all 0.25s;
+  }
+
+  .edit-profile-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PROFILE STATS — Glassmorphic */
+  .profile-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 28px; }
+
+  .profile-stat {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 18px; text-align: center;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .profile-stat-num { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: -1px; }
+  .profile-stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+  .settings-list {
+    display: flex; flex-direction: column; gap: 2px; margin-bottom: 26px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 6px;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .settings-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 14px; border-radius: 12px;
+    cursor: pointer; transition: background 0.2s;
+  }
+
+  .settings-item:hover { background: rgba(212, 165, 116, 0.06); }
+
+  .settings-icon {
+    width: 38px; height: 38px;
+    background: rgba(26, 20, 16, 0.5);
+    border: 1px solid rgba(180, 155, 120, 0.1);
+    border-radius: 10px; display: flex; align-items: center;
+    justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+
+  .settings-text { flex: 1; }
+  .settings-title { font-size: 14px; font-weight: 500; }
+  .settings-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .settings-arrow { color: var(--muted); font-size: 18px; }
+
+  .toggle {
+    width: 40px; height: 22px; background: rgba(100, 85, 70, 0.5);
+    border-radius: 11px; position: relative; cursor: pointer;
+    transition: background 0.3s; flex-shrink: 0;
+  }
+
+  .toggle.on { background: var(--accent); }
+
+  .toggle::after {
+    content: ''; position: absolute;
+    width: 16px; height: 16px; background: white;
+    border-radius: 50%; top: 3px; left: 3px;
+    transition: transform 0.3s;
+  }
+
+  .toggle.on::after { transform: translateX(18px); }
+
+  /* MODAL — Glassmorphic */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10, 8, 6, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 200;
+    align-items: center; justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: rgba(50, 40, 30, 0.75);
+    backdrop-filter: blur(30px) saturate(1.4);
+    -webkit-backdrop-filter: blur(30px) saturate(1.4);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px; padding: 30px;
+    width: 90%; max-width: 400px;
+    animation: fadeUp 0.3s forwards;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .modal h3 { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+
+  .form-group { margin-bottom: 14px; }
+
+  .form-label { font-size: 12px; font-weight: 500; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 6px; display: block; }
+
+  .form-input {
+    width: 100%;
+    background: rgba(26, 20, 16, 0.5);
+    border: 1px solid var(--glass-border); color: var(--text);
+    font-family: var(--font-body); font-size: 14px;
+    padding: 10px 14px; border-radius: 12px;
+    outline: none; transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.12);
+  }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 22px; }
+
+  .btn-save {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #c49060);
+    color: #1a1410; font-family: var(--font-body);
+    font-size: 14px; font-weight: 500;
+    padding: 11px; border-radius: 30px; border: none; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(212, 165, 116, 0.25);
+    transition: all 0.25s;
+  }
+
+  .btn-save:hover { box-shadow: 0 6px 24px rgba(212, 165, 116, 0.35); transform: translateY(-1px); }
+
+  .btn-cancel {
+    flex: 1; background: rgba(26, 20, 16, 0.4);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--glass-border);
+    color: var(--text); font-family: var(--font-body);
+    font-size: 14px; padding: 11px; border-radius: 30px; cursor: pointer; transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--warn); color: var(--warn); }
+
+  /* FOOTER */
+  footer { margin-top: 36px; padding: 22px 0; border-top: 1px solid var(--glass-border); text-align: center; font-size: 12px; color: var(--muted); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: var(--glass-border); }
+    50%       { border-color: var(--accent); }
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(212, 165, 116, 0.05); }
+    50%      { box-shadow: 0 0 30px rgba(212, 165, 116, 0.12); }
+  }
+
+  .result-card.active { animation: pulse-border 2s ease 1; }
+
+  @media (max-width: 600px) {
+    .preview-section { grid-template-columns: 1fr; }
+    .stats-row, .profile-stats { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 30px; }
+    .history-conf { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo" onclick="showPage('home')">
+      <div class="logo-icon">👑</div>
+      <div class="logo-name">King<span>Derm</span></div>
+    </div>
+    <div class="badge">Beta v1.0</div>
+  </header>
+
+  <!-- ══════════════════ HOME PAGE ══════════════════ -->
+  <div class="page active" id="page-home">
+
+    <section class="hero">
+      <div class="hero-tag">AI-Powered Dermatology</div>
+      <h1>Detect Skin Diseases<br/><em>Instantly</em></h1>
+      <p>Upload a photo of your skin condition and our deep learning model will identify potential diseases including melanoma, eczema, psoriasis, and more.</p>
+    </section>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept="image/*"/>
+      <div class="upload-icon">📷</div>
+      <div class="upload-title">Drop your image here</div>
+      <div class="upload-sub">or click to browse from your device</div>
+      <button class="upload-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">Choose Image</button>
+      <div class="upload-formats">Supports JPG, PNG, WEBP · Max 10MB</div>
+    </div>
+
+    <div class="preview-section" id="previewSection">
+      <div class="preview-card">
+        <img id="previewImg" src="" alt="Preview"/>
+        <div class="preview-info">
+          <span class="preview-filename" id="previewName">image.jpg</span>
+          <button class="remove-btn" onclick="resetAll()">✕ Remove</button>
+        </div>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div>
+          <div class="result-label">Analysis Result</div>
+          <div class="result-disease" id="resultDisease">—</div>
+          <div class="result-confidence-label" id="confLabel" style="display:none">Confidence Score</div>
+          <div class="confidence-bar-wrap" id="confWrap" style="display:none">
+            <div class="confidence-bar" id="confBar"></div>
+          </div>
+        </div>
+        <div class="result-meta" id="resultMeta" style="display:none">
+          <div class="meta-row"><span class="meta-key">Status</span><span class="meta-val" id="metaStatus">—</span></div>
+          <div class="meta-row"><span class="meta-key">Confidence</span><span class="meta-val" id="metaConf">—</span></div>
+          <div class="meta-row"><span class="meta-key">Recommendation</span><span class="meta-val" id="metaRec">—</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- GradCAM -->
+<div id="gradcamSection" style="display:none; margin-top:16px; text-align:center;">
+    <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">GradCAM — Regions influencing prediction</div>
+    <img id="gradcamImg" style="width:224px; height:224px; border-radius:12px; border:1px solid var(--border);"/>
+</div>
+
+    <div class="analyze-wrap" id="analyzeWrap">
+      <button class="analyze-btn" id="analyzeBtn" onclick="analyzeImage()">Analyze Image</button>
+      <button class="analyze-btn" id="reportBtn" style="display:none; margin-top:10px; background:transparent; border:1px solid var(--border); color:var(--accent2);" onclick="downloadReport()">📄 Download PDF Report</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">10+</div><div class="stat-desc">Conditions detected</div></div>
+      <div class="stat-card"><div class="stat-num">95%</div><div class="stat-desc">Model accuracy</div></div>
+      <div class="stat-card"><div class="stat-num">&lt;2s</div><div class="stat-desc">Analysis time</div></div>
+    </div>
+
+    <div class="disclaimer">
+      <div class="disclaimer-icon">⚠️</div>
+      <p>This tool is for <strong>educational and informational purposes only</strong>. It is not a substitute for professional medical advice. Always consult a qualified dermatologist.</p>
+    </div>
+
+    <footer>© 2026 KingDerm · Built with PyTorch · For educational use only</footer>
+  </div>
+
+  <!-- ══════════════════ HISTORY PAGE ══════════════════ -->
+  <div class="page" id="page-history">
+    <div class="page-title">History</div>
+    <div class="page-subtitle">Your past skin analysis results</div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterHistory('all',this)">All</button>
+      <button class="filter-btn" onclick="filterHistory('High Risk',this)">High Risk</button>
+      <button class="filter-btn" onclick="filterHistory('Moderate',this)">Moderate</button>
+      <button class="filter-btn" onclick="filterHistory('Low Risk',this)">Low Risk</button>
+    </div>
+
+    <div class="history-list" id="historyList"></div>
+
+    <footer>© 2026 KingDerm · Built with PyTorch · For educational use only</footer>
+  </div>
+
+  <!-- ══════════════════ PROFILE PAGE ══════════════════ -->
+  <div class="page" id="page-profile">
+
+    <div class="profile-header">
+      <div class="avatar" id="avatarEl" onclick="document.getElementById('avatarInput').click()">
+        <span id="avatarEmoji">👤</span>
+        <img id="avatarImg" src="" alt="avatar" style="display:none"/>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="changeAvatar(event)"/>
+      </div>
+      <div class="profile-info">
+        <h2 id="profileName">Your Name</h2>
+        <p id="profileEmail">youremail@example.com</p>
+      </div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="profile-stat-num" id="totalScans">0</div><div class="profile-stat-label">Total Scans</div></div>
+      <div class="profile-stat"><div class="profile-stat-num" id="highRiskCount">0</div><div class="profile-stat-label">High Risk</div></div>
+      <div class="profile-stat"><div class="profile-stat-num" id="avgConf">—</div><div class="profile-stat-label">Avg. Confidence</div></div>
+    </div>
+
+    <a href="/dashboard.html" style="display:block; text-align:center; margin-bottom:20px; padding:12px; border:1px solid var(--border); border-radius:10px; color:var(--accent2); text-decoration:none; font-size:13px;">
+      View Full Dashboard →
+    </a>
+
+    <div class="section-label">Settings</div>
+    <div class="settings-list">
+      <div class="settings-item">
+        <div class="settings-icon">🔔</div>
+        <div class="settings-text"><div class="settings-title">Notifications</div><div class="settings-desc">Get alerts for new results</div></div>
+        <div class="toggle" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="settings-item">
+        <div class="settings-icon">🌙</div>
+        <div class="settings-text"><div class="settings-title">Dark Mode</div><div class="settings-desc">Always on by default</div></div>
+        <div class="toggle on"></div>
+      </div>
+      <div class="settings-item" onclick="logout()">
+        <div class="settings-icon">🚪</div>
+        <div class="settings-text"><div class="settings-title" style="color:var(--warn)">Log Out</div><div class="settings-desc">End your current session</div></div>
+        <div class="settings-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="section-label">About</div>
+    <div class="settings-list">
+      <div class="settings-item">
+        <div class="settings-icon">ℹ️</div>
+        <div class="settings-text"><div class="settings-title">App Version</div><div class="settings-desc">KingDerm Beta v1.0</div></div>
+      </div>
+      <div class="settings-item">
+        <div class="settings-icon">🔬</div>
+        <div class="settings-text"><div class="settings-title">Model Info</div><div class="settings-desc">PyTorch · best_model.pth</div></div>
+      </div>
+    </div>
+
+    <footer>© 2026 KingDerm · Built with PyTorch · For educational use only</footer>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="showPage('home')">
+    <span class="nav-icon">🏠</span>Home
+  </button>
+  <button class="nav-item" id="nav-history" onclick="showPage('history')">
+    <span class="nav-icon">📋</span>History
+  </button>
+  <button class="nav-item" id="nav-profile" onclick="showPage('profile')">
+    <span class="nav-icon">👤</span>Profile
+  </button>
+</nav>
+
+<script>
+  // ── Auth guard ────────────────────────────────────────────────────────
+  // This whole app is now behind login. No token → straight to login.html.
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    window.location.href = 'login.html';
+  }
+
+  function logout() {
+    localStorage.removeItem('access_token');
+    window.location.href = 'login.html';
+  }
+
+  // Small helper so every backend call automatically sends the JWT.
+  function authHeaders(extra = {}) {
+    return Object.assign({ 'Authorization': 'Bearer ' + token }, extra);
+  }
+
+  // If the token is expired/invalid, the backend returns 401 — send the
+  // user back to login rather than showing a confusing error.
+  function handleAuthFailure(response) {
+    if (response.status === 401) {
+      localStorage.removeItem('access_token');
+      window.location.href = 'login.html';
+      return true;
+    }
+    return false;
+  }
+
+  let selectedFile = null;
+  let scanHistory  = [];
+  let currentUser  = { username: '', email: '' };
+  let currentFilter = 'all';
+  let lastPredictionId = null;
+
+  // ── Navigation ──────────────────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    if (name === 'history') loadHistory();
+    if (name === 'profile') loadProfile();
+  }
+
+  // ── Upload ──────────────────────────────────────────────────────────
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput  = document.getElementById('fileInput');
+
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault(); uploadZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) handleFile(file);
+  });
+  uploadZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+  function handleFile(file) {
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('previewImg').src = ev.target.result;
+      document.getElementById('previewName').textContent = file.name;
+      document.getElementById('previewSection').classList.add('show');
+      document.getElementById('analyzeWrap').classList.add('show');
+      uploadZone.style.display = 'none';
+      document.getElementById('resultDisease').textContent = 'Ready to analyze';
+      document.getElementById('confWrap').style.display = 'none';
+      document.getElementById('confLabel').style.display = 'none';
+      document.getElementById('resultMeta').style.display = 'none';
+      document.getElementById('confBar').style.width = '0%';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetAll() {
+    selectedFile = null; fileInput.value = '';
+    lastPredictionId = null;
+    document.getElementById('reportBtn').style.display = 'none';
+    document.getElementById('previewSection').classList.remove('show');
+    document.getElementById('analyzeWrap').classList.remove('show');
+    uploadZone.style.display = '';
+    document.getElementById('resultDisease').textContent = '—';
+    ['confWrap','confLabel','resultMeta'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('confBar').style.width = '0%';
+  }
+
+  // ── Analyze ─────────────────────────────────────────────────────────
+  async function analyzeImage() {
+    if (!selectedFile) return;
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Analyzing...';
+    document.getElementById('resultDisease').textContent = 'Processing...';
+
+    const formData = new FormData();
+    formData.append('image', selectedFile);
+
+    try {
+      // Auth header only — do NOT set Content-Type here, the browser sets
+      // the correct multipart boundary automatically for FormData.
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: formData
+      });
+      if (handleAuthFailure(response)) return;
+      if (!response.ok) throw new Error('Server error');
+      const data = await response.json();
+      showResult(data);
+      lastPredictionId = data.prediction_id || null;
+      document.getElementById('reportBtn').style.display = lastPredictionId ? 'block' : 'none';
+      // No separate save call needed — the backend already saved this
+      // prediction to the database as part of handling /predict.
+    } catch (err) {
+      const demo = { disease: "Backend not connected", confidence: 0, status: "Connect your server", recommendation: "Update the fetch URL in the code" };
+      showResult(demo);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Analyze Again';
+    }
+  }
+
+  // ── Download PDF report for the most recent scan ─────────────────────
+  async function downloadReport() {
+    if (!lastPredictionId) return;
+    const btn = document.getElementById('reportBtn');
+    btn.disabled = true;
+    btn.textContent = 'Generating report...';
+    try {
+      await fetchAndDownloadReport(lastPredictionId);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📄 Download PDF Report';
+    }
+  }
+
+  // Shared by both index.html (latest scan) and dashboard.html (any past scan).
+  async function fetchAndDownloadReport(predictionId) {
+    const res = await fetch('/report/' + predictionId, { headers: authHeaders() });
+    if (handleAuthFailure(res)) return;
+    if (!res.ok) { alert('Could not generate report.'); return; }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `KingDerm_Report_${predictionId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  }
+
+  function showResult(data) {
+    document.getElementById('resultDisease').textContent =
+        (data.disease || 'Unknown') + ' — ' + (data.full_name || '');
+    const conf = data.confidence || 0;
+    document.getElementById('confLabel').style.display = 'block';
+    document.getElementById('confWrap').style.display = 'block';
+    setTimeout(() => { document.getElementById('confBar').style.width = conf + '%'; }, 100);
+    if (data.gradcam) {
+      document.getElementById('gradcamImg').src = 'data:image/png;base64,' + data.gradcam;
+      document.getElementById('gradcamSection').style.display = 'block';
+    }
+    document.getElementById('resultMeta').style.display = 'flex';
+    document.getElementById('metaConf').textContent = conf + '%';
+    if (data.warning) {
+      document.getElementById('metaStatus').textContent = '⚠️ Uncertain';
+      document.getElementById('metaRec').textContent = data.warning;
+    } else {
+      document.getElementById('metaStatus').textContent = data.severity || '—';
+      document.getElementById('metaRec').textContent =
+          data.severity === 'High'   ? 'Consult a dermatologist immediately' :
+          data.severity === 'Medium' ? 'Monitor and consult a doctor' :
+          'Low risk, routine checkup recommended';
+    }
+    const rc = document.getElementById('resultCard');
+    rc.classList.add('active');
+    setTimeout(() => rc.classList.remove('active'), 2100);
+  }
+
+  // ── History ─────────────────────────────────────────────────────────
+  function filterHistory(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHistory();
+  }
+
+  // Both history and profile now come from the one /dashboard endpoint,
+  // which returns the logged-in user's info + their full prediction list.
+  async function loadDashboardData() {
+    try {
+      const res = await fetch('/dashboard', { headers: authHeaders() });
+      if (handleAuthFailure(res)) return;
+      if (!res.ok) throw new Error('Failed to load dashboard data');
+      const data = await res.json();
+      currentUser  = { username: data.username, email: data.email };
+      scanHistory  = data.predictions || [];
+      renderProfile();
+      renderHistory();
+    } catch (err) {
+      console.error('[Dashboard] load error:', err.message);
+    }
+  }
+
+  function loadHistory() { loadDashboardData(); }
+  function loadProfile()  { loadDashboardData(); }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+
+    // severity: 'High' | 'Medium' | 'Low' | 'Unknown' (matches backend exactly)
+    const filtered = currentFilter === 'all'
+      ? scanHistory
+      : scanHistory.filter(h => h.severity === currentFilter);
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔬</div><p>No scan history yet.<br/>Analyze your first image to get started!</p></div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(h => {
+      const conf    = Math.round(h.confidence);
+      const bc      = h.severity === 'High' ? 'badge-high' : h.severity === 'Medium' ? 'badge-med' : 'badge-low';
+      const dateStr = new Date(h.prediction_time).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+      return `
+        <div class="history-item">
+          <div class="history-thumb">🖼️</div>
+          <div class="history-body">
+            <div class="history-disease">${h.full_name}</div>
+            <div class="history-meta">
+              <span>${dateStr}</span>
+              <span class="history-badge ${bc}">${h.severity}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:5px;">${h.image_name}</div>
+          </div>
+          <div class="history-conf">
+            <div class="history-conf-val">${conf}%</div>
+            <div class="history-conf-label">Confidence</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Profile ─────────────────────────────────────────────────────────
+  function renderProfile() {
+    document.getElementById('profileName').textContent  = currentUser.username || 'Your Name';
+    document.getElementById('profileEmail').textContent = currentUser.email    || 'youremail@example.com';
+    renderProfileStats();
+  }
+
+  function renderProfileStats() {
+    document.getElementById('totalScans').textContent    = scanHistory.length;
+    document.getElementById('highRiskCount').textContent = scanHistory.filter(h => h.severity === 'High').length;
+    const avg = scanHistory.length
+      ? Math.round(scanHistory.reduce((s, h) => s + (h.confidence || 0), 0) / scanHistory.length) + '%'
+      : '—';
+    document.getElementById('avgConf').textContent = avg;
+  }
+
+  function changeAvatar(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = document.getElementById('avatarImg');
+      img.src = ev.target.result; img.style.display = 'block';
+      document.getElementById('avatarEmoji').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── Init ────────────────────────────────────────────────────────────
+  loadDashboardData();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KingDerm — Dashboard</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #1a1410;
+    --card: rgba(58, 48, 38, 0.4);
+    --border: rgba(180, 155, 120, 0.2);
+    --accent: #d4a574;
+    --accent2: #e8c9a0;
+    --accent-glow: rgba(212, 165, 116, 0.25);
+    --warn: #e88c6a;
+    --med: #e8c96a;
+    --low: #8fbf7a;
+    --text: #f2ebe3;
+    --muted: #a89880;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font-body);
+    min-height: 100vh; padding: 32px 20px 60px;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse 90% 70% at 10% -10%, rgba(212, 165, 116, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 70% 60% at 90% 100%, rgba(232, 201, 160, 0.08) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  .container { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .topbar h1 { font-family: var(--font-display); font-size: 24px; color: var(--accent2); }
+  .btn-logout {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-logout:hover { border-color: var(--accent); color: var(--accent2); }
+  .btn-new-scan {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; color: #2a1f16; padding: 8px 18px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none;
+    margin-right: 10px; display: inline-block;
+  }
+
+  .welcome-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; margin-bottom: 20px; backdrop-filter: blur(12px);
+  }
+  .welcome-card h2 { font-family: var(--font-display); font-size: 22px; margin-bottom: 4px; }
+  .welcome-card p { color: var(--muted); font-size: 13px; }
+
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; text-align: center;
+  }
+  .stat-num { font-family: var(--font-display); font-size: 30px; color: var(--accent2); }
+  .stat-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+  .section-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+  .history-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .history-body { flex: 1; min-width: 0; }
+  .history-disease { font-weight: 500; font-size: 14px; }
+  .history-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .history-conf { text-align: right; }
+  .history-conf-val { font-family: var(--font-display); font-size: 18px; color: var(--accent2); }
+  .btn-report {
+    background: transparent; border: 1px solid var(--border); color: var(--accent2);
+    font-size: 11px; padding: 5px 10px; border-radius: 6px; cursor: pointer; margin-top: 6px;
+  }
+  .btn-report:hover { border-color: var(--accent); }
+  .btn-report:disabled { opacity: 0.5; cursor: not-allowed; }
+  .badge {
+    display: inline-block; font-size: 10px; padding: 3px 8px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-left: 8px;
+  }
+  .badge-high { background: rgba(232, 140, 106, 0.18); color: var(--warn); }
+  .badge-medium { background: rgba(232, 201, 106, 0.18); color: var(--med); }
+  .badge-low { background: rgba(143, 191, 122, 0.18); color: var(--low); }
+  .badge-unknown { background: rgba(168, 152, 128, 0.18); color: var(--muted); }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .go-predict {
+    display: inline-block; margin-top: 24px; padding: 12px 24px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #2a1f16; text-decoration: none; font-weight: 500; font-size: 14px;
+  }
+  .loading { text-align: center; color: var(--muted); padding: 40px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <h1>KingDerm</h1>
+    <div>
+      <a class="btn-new-scan" href="/">+ New Scan</a>
+      <button class="btn-logout" onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+  <div id="content" class="loading">Loading your dashboard...</div>
+</div>
+
+<script>
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    window.location.href = 'login.html';
+  }
+
+  function logout() {
+    localStorage.removeItem('access_token');
+    window.location.href = 'login.html';
+  }
+
+  async function fetchAndDownloadReport(predictionId, btn) {
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+    try {
+      const res = await fetch('/report/' + predictionId, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (res.status === 401) {
+        localStorage.removeItem('access_token');
+        window.location.href = 'login.html';
+        return;
+      }
+      if (!res.ok) { alert('Could not generate report.'); return; }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KingDerm_Report_${predictionId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  }
+
+  function badgeClass(severity) {
+    if (severity === 'High') return 'badge-high';
+    if (severity === 'Medium') return 'badge-medium';
+    if (severity === 'Low') return 'badge-low';
+    return 'badge-unknown';
+  }
+
+  async function loadDashboard() {
+    try {
+      const res = await fetch('/dashboard', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+
+      if (res.status === 401) {
+        // Token missing/expired — send back to login.
+        localStorage.removeItem('access_token');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      if (!res.ok) throw new Error('Failed to load dashboard.');
+
+      const data = await res.json();
+      render(data);
+    } catch (err) {
+      document.getElementById('content').innerHTML =
+        `<div class="empty-state">Something went wrong loading your dashboard.<br/>${err.message}</div>`;
+    }
+  }
+
+  function render(data) {
+    const historyHtml = data.predictions.length === 0
+      ? `<div class="empty-state">No scans yet.<br/><a class="go-predict" href="/">Analyze your first image</a></div>`
+      : data.predictions.map(p => {
+          const dateStr = new Date(p.prediction_time).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+          return `
+            <div class="history-item">
+              <div class="history-body">
+                <div class="history-disease">${p.full_name}<span class="badge ${badgeClass(p.severity)}">${p.severity}</span></div>
+                <div class="history-meta">${p.image_name} · ${dateStr}</div>
+              </div>
+              <div class="history-conf">
+                <div class="history-conf-val">${p.confidence}%</div>
+                <button class="btn-report" onclick="fetchAndDownloadReport(${p.id}, this)">📄 Report</button>
+              </div>
+            </div>`;
+        }).join('');
+
+    document.getElementById('content').innerHTML = `
+      <div class="welcome-card">
+        <h2>Welcome, ${data.username}</h2>
+        <p>${data.email}</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num">${data.total_predictions}</div>
+          <div class="stat-label">Total Predictions</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${data.predictions.filter(p => p.severity === 'High').length}</div>
+          <div class="stat-label">High Risk Found</div>
+        </div>
+      </div>
+
+      <div class="section-label">Prediction History</div>
+      ${historyHtml}
+    `;
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>
